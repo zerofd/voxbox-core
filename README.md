@@ -5,6 +5,10 @@
 
 CPU-only, full-duplex personal AI voice assistant written in Python 3.12–3.13. Runs on an ordinary desktop or home server with zero CUDA GPU, stays within `377–636 MB` warm RSS on the default ONNX stack, and separates the public core from private personal tools via MCP v2 overlays.
 
+![voxbox-core CPU-only ONNX full-duplex and barge-in demo](docs/media/voxbox-bargein-demo.gif)
+
+*Unedited CPU-only ONNX trace (`Silero v4` + `SmartTurn v3.2` + `Zipformer` + `Piper`, 0 CUDA GPU): `502.3 MB` peak warm RSS (`<= 650 MB` budget), `386.47 ms` STT + `77.07 ms` EOU (`p=0.982`), `220.21 ms` Piper TTFA, `InterruptionFrame` flushing 5 queued PCM frames on barge-in. See [DESIGN.md](DESIGN.md) for architecture notes and bug postmortems.*
+
 ![voxbox-core architecture](docs/media/architecture.png)
 
 ## Architecture Highlights
@@ -56,8 +60,13 @@ uv run python -m voxbox.cli console
 # Generate a TOFU SHA-256 pairing URI / QR payload for LAN or private VPN clients
 uv run python -m voxbox.cli pair --host example.local --port 8798
 
-# Run the offline unit test suite
-uv run pytest -q
+# Run the deterministic offline unit test suite (no downloaded ONNX models required)
+uv run pytest tests/ \
+  --ignore=tests/e2e \
+  --ignore=tests/test_audio_frontend_and_turn.py \
+  --ignore=tests/test_audio_stt_and_tts.py \
+  -k "not (test_echo_rejection_overlap_and_substring or test_synthetic_two_speaker_fixture_rejects_bystander or test_console_audio_turn_echo_gate_and_dashbus_cards or test_audio_fixtures_integrity)" \
+  -q
 ```
 
 Linux `systemd` user unit with swap-resistance (`MemoryLow=768M`, `OOMScoreAdjust=-200`): see [`systemd/voxbox.service`](systemd/voxbox.service).
@@ -84,7 +93,7 @@ Measured on an **AMD Ryzen 5 5600 (CPU-only, no CUDA GPU, 16 GiB RAM)** Linux ho
 
 ## Documentation & License
 
-- [Architecture Overview](docs/architecture.md) · [Benchmarks & Reproduction](docs/benchmarks.md) · [MCP Plugins & `geo_interface`](docs/mcp-plugins.md)
+- [Design Notes & Bug Postmortems](DESIGN.md) · [Architecture Overview](docs/architecture.md) · [Benchmarks & Reproduction](docs/benchmarks.md) · [MCP Plugins & `geo_interface`](docs/mcp-plugins.md)
 - [Android & Web Pairing](docs/android-pairing.md) · [60-Second Demo Walkthrough](docs/demo-script-60s.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 MIT — see [`LICENSE`](LICENSE).
