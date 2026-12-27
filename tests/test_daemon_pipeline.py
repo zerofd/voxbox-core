@@ -343,7 +343,7 @@ def test_voxbox_up_cli_launches_daemon_on_ephemeral_port(tmp_path) -> None:
     env.pop("VOXBOX_AUTH_TOKEN", None)
 
     proc = subprocess.Popen(
-        [sys.executable, "-m", "voxbox.cli", "up", "--host", "127.0.0.1", "--port", str(port)],
+        [sys.executable, "-m", "voxbox.cli", "up", "--host", "127.0.0.1", "--port", str(port), "--no-download"],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -361,7 +361,10 @@ def test_voxbox_up_cli_launches_daemon_on_ephemeral_port(tmp_path) -> None:
                         break
             except OSError:
                 time.sleep(0.1)
-        assert health is not None, proc.stdout.read() if proc.stdout else ""
+        if health is None:
+            proc.terminate()
+            out, _ = proc.communicate(timeout=5)
+            raise AssertionError(f"voxbox up did not become healthy in 30s:\n{out}")
         assert health["status"] == "ok"
         assert health["port"] == port
 
