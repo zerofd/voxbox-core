@@ -23,7 +23,7 @@ When a mobile or web voice client disconnected abruptly while a turn was mid-fli
 
 ### 2. Unbounded WAL growth and vector-query stalls blocking voice turns (`voxbox/memory/wal.py`, `voxbox/memory/vec_worker.py`)
 
-Running `sqlite-vec` in-process meant a corrupted index, slow KNN scan, or interrupted prepare inside the C extension could stall or crash the Python voice daemon (we submitted an upstream C fix for the NULL-dereference segfault in `sqlite-vec`'s `vec0_get_chunk_position()` on `sqlite3_interrupt()`, [asg017/sqlite-vec#397](https://github.com/asg017/sqlite-vec/pull/397)). Meanwhile, long-lived read transactions prevented automatic WAL checkpointing, letting `-wal` files grow unbounded on disk.
+Running `sqlite-vec` in-process meant a corrupted index, slow KNN scan, or interrupted prepare inside the C extension could stall or crash the Python voice daemon (for instance, the NULL-dereference segfault on `sqlite3_interrupt()` reported by `@j-modernc-org` in `asg017/sqlite-vec#395`, for which we opened regression-tested PR [asg017/sqlite-vec#397](https://github.com/asg017/sqlite-vec/pull/397)). Meanwhile, long-lived read transactions prevented automatic WAL checkpointing, letting `-wal` files grow unbounded on disk.
 
 **Fix:** Moved all `sqlite-vec` execution into `vec_worker.py` (separate OS process, 30 s hard kill, graceful fallback to FTS5) and added periodic `PASSIVE` + opportunistic `TRUNCATE` checkpoints capped at `64 MiB` on the single-writer thread.
 

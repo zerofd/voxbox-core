@@ -19,7 +19,7 @@ All latency and RSS figures in this repository are measured in isolated subproce
 | `Silero v4 + SmartTurn v3.2 + Moonshine Small + Pocket-TTS 18M` | 1029.06 | FAIL | 376.58 |
 | `Alkove Focus/Cue + SmartTurn v3.2 + Moonshine Small + Pocket-TTS 18M` | 1032.73 | FAIL | 752.01 |
 
-**Key takeaway:** `Piper` (`en_GB`) paired with `Zipformer` or `Moonshine Small` plus `SmartTurn v3.2` and `Silero`/`Alkove` fits comfortably inside the `<= 650 MB` warm RSS cap (`377–636 MB`). `Pocket-TTS 18M` achieves a `38.7–42.8 ms` frame-1 TTFA on CPU, but its PyTorch runtime pushes combined RSS to `~1.03 GB`, so it is kept opt-in (`--extra pocket`) for machines with extra RAM headroom.
+**Key takeaway:** `Piper` (`en_GB`) paired with `Zipformer` or `Moonshine Small` plus `SmartTurn v3.2` and `Silero`/`Alkove` fits inside the `<= 650 MB` warm RSS cap (`377–636 MB`). `Zipformer` uses the least RAM (`377.28 MB`) but can truncate trailing words on short utterances (see `sample_transcript` in `bench/results.json`); `Moonshine Small` (`594.86 MB`) transcribes the full phrase cleanly while staying under budget. `Pocket-TTS 18M` achieves a `38.7–42.8 ms` frame-1 TTFA on CPU, but its PyTorch runtime pushes combined RSS to `~1.03 GB`, so it is kept opt-in (`--extra pocket`) for machines with extra RAM headroom.
 
 ## Individual Component Measurements
 
@@ -37,17 +37,6 @@ All latency and RSS figures in this repository are measured in isolated subproce
 | `pocket_tts_english_18m_2026-10` | 3111.40 | 568.02 | 534.60 | 0.1815 | 551.24 | 601.59 | `TTFA=42.83ms` |
 | `pocket_tts_english_18m_2026-10_int8` | 2887.36 | 632.88 | 546.32 | 0.1675 | 573.59 | 603.31 | `TTFA=38.70ms` |
 | `pocket_tts_english` (100M) | 3471.16 | 942.95 | 950.46 | 0.2780 | 861.41 | 1022.08 | `TTFA=100.57ms` |
-
-## M1 Live Pipeline & Review Focus Checks
-
-| Metric | Target | Measured (Live) | Status |
-|---|---:|---:|:---:|
-| Alkove Focus+Timbre bystander attenuation (`two_speaker_mixed.wav`) | `<= -20 dB` | `-51.83 dB` (`bystander_frames=0`) | PASS |
-| Alkove Focus+Timbre turn close delay after target stops | `<= 400 ms` | `383.2 ms` (`target_frames=97`) | PASS |
-| EchoGate `-6 dB` echo bleed rejection + genuine barge-in | `0%` false cancel / `100%` barge-in | `0%` false cancel / `100%` barge-in | PASS |
-| Moonshine `tiny` streaming STT (`short_got_it.wav` / `clean_speech.wav`) | `< 250 ms` | `55.3 ms` / `181.4 ms` (`224.83 MB` RSS) | PASS |
-| Pocket-TTS 18M warm TTFA on `"got it"` (short-phrase pad `<= 3` words) | `< 150 ms` | `36.11 ms` (`0.88 s`, `552.25 MB` RSS) | PASS |
-| SmartTurn v3.2 (`turn_complete.wav` vs `turn_incomplete.wav`) | `>= 0.5` / `< 0.5` | `0.9768` / `0.0270` (`77.7 ms` p50, `130.02 MB` RSS) | PASS |
 
 ## Reproduce on Your Machine
 

@@ -1,6 +1,6 @@
 """Private, local vocabulary learned from personal sources.
 
-Sources are injected paths: project directory names, markdown note/vault
+Sources are injected paths: project directory names, markdown note
 titles, saved places and people, and explicit speech corrections. Everything
 persists in a local SQLite file (mode 0600). Secret-looking paths are skipped.
 """

@@ -1,10 +1,9 @@
-"""System memory readers, Whisper Mel extractor, HTTP probes, and Track B yardstick."""
+"""System memory readers, Whisper Mel extractor, HTTP probes, and runtime baseline."""
 
 from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import subprocess
 import time
@@ -20,7 +19,7 @@ __all__ = [
     "RSS_BUDGET_MB",
     "_slaney_mel_filterbank",
     "build_openai_probe_payload",
-    "measure_track_b_yardstick",
+    "measure_runtime_baseline",
     "probe_llm_endpoints",
     "probe_sync_whisper",
     "read_proc_mem_mb",
@@ -220,8 +219,8 @@ def _probe_ollama(
                     "target": "ollama",
                     "status": "healthy_quick" if quick else "skipped",
                     "reason": None if quick else "not_opted_in",
-                    "tags": models,
-                    "loaded": loaded,
+                    "model_count": len(models),
+                    "loaded_count": len(loaded),
                 }
             avail = read_system_mem_info().get("mem_avail_mib", 0.0)
             if avail < OLLAMA_MIN_AVAIL_MIB and not force_ollama and not loaded:
@@ -229,7 +228,7 @@ def _probe_ollama(
                     "target": "ollama",
                     "status": "skipped",
                     "reason": f"low_mem_guard ({avail:.1f} MiB avail < {OLLAMA_MIN_AVAIL_MIB:.0f})",
-                    "tags": models,
+                    "model_count": len(models),
                 }
             target_model = os.environ.get("VOXBOX_OLLAMA_MODEL") or (models[0] if models else "")
             if not target_model:
@@ -278,7 +277,7 @@ def _run_ollama_stream(client: httpx.Client, ollama_url: str, model: str) -> dic
     }
 
 
-def measure_track_b_yardstick(probe_openclaw: bool) -> dict[str, Any]:
+def measure_runtime_baseline() -> dict[str, Any]:
     node_bin = shutil.which("node")
     node_info: dict[str, Any] = {"present": False}
     if node_bin:
@@ -293,13 +292,4 @@ def measure_track_b_yardstick(probe_openclaw: bool) -> dict[str, Any]:
         )
         if proc.returncode == 0 and proc.stdout.strip():
             node_info = {"present": True, **json.loads(proc.stdout.strip())}
-
-    openclaw_bin = shutil.which("openclaw")
-    oc_info: dict[str, Any] = {"present": openclaw_bin is not None, "probed": False}
-    if probe_openclaw and openclaw_bin:
-        ver = subprocess.run(
-            [openclaw_bin, "--version"], capture_output=True, text=True, check=False, timeout=10
-        )
-        oc_info["probed"] = True
-        oc_info["version"] = re.sub(r"\s+", " ", ver.stdout.strip())[:60]
-    return {"node_floor": node_info, "openclaw": oc_info}
+    return {"node_floor": node_info}

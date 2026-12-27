@@ -1,4 +1,4 @@
-"""Phase 0 CPU speech, LLM TTFT, RSS budget, and Track B yardstick benchmark runner."""
+"""CPU speech, LLM TTFT, and RSS budget benchmark runner."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any
 
 from bench.probes import (
     RSS_BUDGET_MB,
-    measure_track_b_yardstick,
+    measure_runtime_baseline,
     probe_llm_endpoints,
     probe_sync_whisper,
     read_system_mem_info,
@@ -118,11 +118,11 @@ def _format_combo_rows(combos: list[dict[str, Any]]) -> list[str]:
 
 def render_markdown(report: dict[str, Any]) -> str:
     hw = report["hardware"]
-    tb = report["track_b_yardstick"]
-    node = tb["node_floor"]
+    rb = report.get("runtime_baseline") or {}
+    node = rb.get("node_floor") or {}
     node_str = f"Node {node.get('version')} empty floor: {node.get('vm_rss_mb')} MiB RSS" if node.get("present") else "Node not present"
     lines = [
-        "# voxbox Phase 0 Benchmark Results",
+        "# voxbox CPU Benchmark Results",
         "",
         f"- **Timestamp (UTC):** {report['timestamp']}",
         f"- **Mode:** {'quick' if report['quick'] else 'full'} ({'offline' if report['offline'] else 'online'})",
@@ -152,15 +152,10 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## Track A vs Legacy Stack vs Track B (`openclaw`) Yardstick",
+            "## Runtime Footprint Summary",
             "",
-            f"- **Live Runtime Yardstick:** {node_str}; `openclaw` on PATH: {tb['openclaw']['present']}",
-            "",
-            "| Architecture | Warm Footprint | Budget (<= 650 MB) | Audio Frontend & Barge-In | Notes (Static Reference vs Live) |",
-            "|---|---|---|---|---|",
-            f"| **Track A (`voxbox` CPU stack)** | {best_rss} (live) | PASS | Native Alkove/Silero + SmartTurn + <120 ms Interrupt | Single Python 3.13 venv (live) |",
-            f"| **Track B (`openclaw` + sidecar)** | {node.get('vm_rss_mb', '42.2')} MiB Node floor (live) + 74 npm deps (static reference) + Python speech sidecar | Exceeds on tight RAM | Requires external Python speech sidecar | Upstream memory/WAL leaks (#116201, #143524; static reference) |",
-            "| **Legacy 5-service stack (static reference)** | 47.7 MiB RSS + 2,065.1 MiB Swap (~2.11 GiB virtual; pre-bench survey static reference) | Exceeds (swap-bound) | Legacy gateway/web split | Pre-bench survey baseline prior to voxbox (static reference) |",
+            f"- **Lowest-RSS Passing Stack (`<= {RSS_BUDGET_MB:.0f} MB`):** {best_rss}",
+            f"- **Host Runtime Reference:** {node_str}",
             "",
         ]
     )
@@ -201,12 +196,11 @@ def _select_targets(args: argparse.Namespace) -> tuple[list[str], list[str]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="voxbox Phase 0 benchmark suite")
+    parser = argparse.ArgumentParser(description="voxbox CPU speech & RSS benchmark suite")
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--include-ollama", action="store_true")
     parser.add_argument("--force-ollama", action="store_true")
-    parser.add_argument("--probe-openclaw", action="store_true")
     parser.add_argument("--only", default="")
     parser.add_argument("--iters", type=int, default=None)
     parser.add_argument("--fixtures-dir", type=Path, default=Path("bench/fixtures"))
@@ -239,7 +233,7 @@ def main() -> None:
         "components": components,
         "combos": combos,
         "llm_probes": llm_probes,
-        "track_b_yardstick": measure_track_b_yardstick(args.probe_openclaw),
+        "runtime_baseline": measure_runtime_baseline(),
     }
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.md_out.parent.mkdir(parents=True, exist_ok=True)

@@ -82,7 +82,7 @@ Measured on an **AMD Ryzen 5 5600 (CPU-only, no CUDA GPU, 16 GiB RAM)** Linux ho
 | `Alkove Focus/Cue + SmartTurn v3.2 + Moonshine Small + Piper` | `636.18` | PASS | `778.45` |
 | `Silero v4 + SmartTurn v3.2 + Moonshine Small + Pocket-TTS 18M` | `1029.06` | FAIL (RAM) | `376.58` |
 
-**Measurement caveats:** Numbers reflect warm, swap-free inference after ONNX model weights are cached locally on disk. Cold first-run latency includes model loading (`0.4–5.3 s` depending on engine), and paging model weights to swap severely degrades turn latency — use `MemoryLow=768M` on tight-RAM hosts.
+**Measurement caveats:** Numbers reflect warm per-process `0.0 MB` swap inference after ONNX model weights are cached locally on disk (the capture host had `2,456.9 MiB` free RAM and `19,066.8 MiB` host swap in use during the run; see `bench/results.json`). Cold first-run latency includes model loading (`0.02–3.5 s` per engine, `0.75–4.4 s` combined), and paging model weights to swap severely degrades turn latency — use `MemoryLow=768M` on tight-RAM hosts. For STT quality, `Zipformer` (`377.28 MB`) is the ultra-low-RAM streaming option and can truncate trailing words on short clips (`bench/results.json`), while `Moonshine Small` (`594.86 MB`) transcribes full phrases cleanly within the `<= 650 MB` budget.
 
 ## Known Limitations
 

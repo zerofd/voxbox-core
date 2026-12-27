@@ -1,4 +1,4 @@
-"""Milestone M0 tests: config defaults, overlay isolation, hygiene, CRC32C, fixtures, bench."""
+"""Config defaults, overlay isolation, hygiene, CRC32C, fixtures, and benchmark tests."""
 
 from __future__ import annotations
 
@@ -214,10 +214,10 @@ def test_bench_probe_thinking_flag_and_markdown_labels() -> None:
             "components": [],
             "combos": [],
             "llm_probes": [],
-            "track_b_yardstick": {"node_floor": {"present": False}, "openclaw": {"present": False}},
+            "runtime_baseline": {"node_floor": {"present": False}},
         }
     )
-    assert "static reference" in md.lower()
+    assert "runtime footprint summary" in md.lower()
 
 
 def test_public_repo_zero_personal_strings_and_secrets() -> None:
@@ -363,11 +363,11 @@ def test_run_bench_quick_smoke(
     )
     assert proc.returncode == 0, f"stderr: {proc.stderr}\nstdout: {proc.stdout}"
     data = json.loads(json_out.read_text(encoding="utf-8"))
-    for key in ("timestamp", "hardware", "components", "combos", "llm_probes", "track_b_yardstick"):
+    for key in ("timestamp", "hardware", "components", "combos", "llm_probes", "runtime_baseline"):
         assert key in data
     statuses = {p["target"]: p["status"] for p in data["llm_probes"]}
     assert statuses.get("cerebras") == "skipped"
     assert statuses.get("groq") == "skipped"
     md_text = md_out.read_text(encoding="utf-8")
     assert "650 MB" in md_text
-    assert "openclaw" in md_text.lower()
+    assert "runtime footprint summary" in md_text.lower()

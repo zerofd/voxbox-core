@@ -3,7 +3,7 @@
 One active thread per subject instead of a single rolling context: switching
 subjects does not destroy the previous one, "back to the performance thing"
 pops the stored active stack, and every mutable field is persisted so a
-desktop/vault handoff can be generated later.
+desktop/workspace handoff can be generated later.
 
 Raw audio is never stored unless explicitly opted in (``retain_raw_audio=True``)
 and the thread's retention is ``dictation``.

@@ -295,10 +295,8 @@
       "target": "ollama",
       "status": "skipped",
       "reason": "not_opted_in",
-      "tags": [
-        "local-model:8b"
-      ],
-      "loaded": []
+      "model_count": 1,
+      "loaded_count": 0
     },
     {
       "target": "cerebras",
@@ -311,16 +309,12 @@
       "reason": "unconfigured"
     }
   ],
-  "track_b_yardstick": {
+  "runtime_baseline": {
     "node_floor": {
       "present": true,
       "version": "v24.22.1",
       "vm_rss_mb": 43,
       "vm_hwm_mb": 43
-    },
-    "openclaw": {
-      "present": false,
-      "probed": false
     }
   }
 }

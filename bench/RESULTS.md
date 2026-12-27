@@ -1,4 +1,4 @@
-# voxbox Phase 0 Benchmark Results
+# voxbox CPU Benchmark Results
 
 - **Timestamp (UTC):** 2026-12-12T18:40:33.373353+00:00
 - **Mode:** full (online)
@@ -42,23 +42,9 @@
 | cerebras | skipped | - | unconfigured |
 | groq | skipped | - | unconfigured |
 
-## Track A vs Legacy Stack vs Track B (`openclaw`) Yardstick
+## Runtime Footprint Summary
 
-- **Live Runtime Yardstick:** Node v24.22.1 empty floor: 43 MiB RSS; `openclaw` on PATH: False
-
-| Architecture | Warm Footprint | Budget (<= 650 MB) | Audio Frontend & Barge-In | Notes (Static Reference vs Live) |
-|---|---|---|---|---|
-| **Track A (`voxbox` CPU stack)** | 377.28 MB (live) | PASS | Native Alkove/Silero + SmartTurn + <120 ms Interrupt | Single Python 3.13 venv (live) |
-| **Track B (`openclaw` + sidecar)** | 43 MiB Node floor (live) + 74 npm deps (static reference) + Python speech sidecar | Exceeds on tight RAM | Requires external Python speech sidecar | Upstream memory/WAL leaks (#116201, #143524; static reference) |
-| **Legacy 5-service stack (static reference)** | 47.7 MiB RSS + 2,065.1 MiB Swap (~2.11 GiB virtual; pre-bench survey static reference) | Exceeds (swap-bound) | Legacy gateway/web split | Pre-bench survey baseline prior to voxbox (static reference) |
-
-## M1 Live Pipeline & Review Focus Verification
-
-| Metric | Target | Measured (Live) | Status |
-|---|---:|---:|:---:|
-| Alkove Focus+Timbre bystander attenuation (`two_speaker_mixed.wav`) | `<= -20 dB` | `-51.83 dB` (`bystander_frames=0`) | PASS |
-| Alkove Focus+Timbre turn close delay after target stops | `<= 400 ms` | `383.2 ms` (`target_frames=97`) | PASS |
-| EchoGate `-6 dB` echo bleed rejection + genuine barge-in pass-through | `0%` false cancel / `100%` barge-in | `0%` false cancel / `100%` barge-in | PASS |
-| Moonshine `tiny` streaming STT (`short_got_it.wav` / `clean_speech.wav`) | `< 250 ms` | `55.3 ms` / `181.4 ms` (`224.83 MB` RSS) | PASS |
-| Pocket-TTS 18M warm TTFA on `"got it"` (short-phrase pad `<= 3` words) | `< 150 ms` | `36.11 ms` (`0.88 s`, `552.25 MB` RSS) | PASS |
-| SmartTurn v3.2 (`turn_complete.wav` vs `turn_incomplete.wav`) | `>= 0.5` / `< 0.5` | `0.9768` / `0.0270` (`77.7 ms` p50, `130.02 MB` RSS) | PASS |
+- **Lowest-RSS Passing Stack (`<= 650 MB`):** 377.28 MB (`combo_lean_local_silero_smartturn_zipformer_piper`; note `Zipformer` can truncate trailing words on short clips as recorded in `bench/results.json`, while `combo_silero_smartturn_moonshine_small_piper` transcribes the full prompt cleanly at `594.86 MB`)
+- **Per-Process Swap:** `0.0 MB` `VmSwap` across all benchmarked worker processes (host had `2,456.9 MiB` available RAM and `19,066.8 MiB` host swap used at capture time)
+- **Cold Load Range:** `17.6–3,471.2 ms` per individual engine; `753.7–4,409.5 ms` per combined stack
+- **Host Runtime Reference:** Node v24.22.1 empty floor: 43 MiB RSS

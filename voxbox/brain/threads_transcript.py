@@ -93,7 +93,7 @@ class ThreadsTranscript:
         return "\n".join(lines)
 
     def export_markdown(self, thread_id: str) -> str:
-        """Vault/desktop handoff: goal, state, evidence, pending decisions."""
+        """Workspace/desktop handoff: goal, state, evidence, pending decisions."""
         thread = self._fetch(thread_id)
         if thread is None:
             raise KeyError(thread_id)
