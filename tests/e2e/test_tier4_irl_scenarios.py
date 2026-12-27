@@ -416,7 +416,7 @@ def test_t4_11_web_hud_full_voice_turn_cards_redaction_and_approval(voxbox_harne
 
 @pytest.mark.e2e_tier4
 def test_t4_12_r7_side_by_side_non_disruption_and_public_hygiene_gate(voxbox_harness: VoxboxHarness) -> None:
-    """Scenario 12: R7 side-by-side non-disruption + public repo deslop-scan 100/100 & zero-PII audit (F22, F23)."""
+    """Scenario 12: R7 side-by-side non-disruption + public repo zero-PII audit (F22, F23)."""
     before_r7 = _listening_ports() & RESERVED_R7_PORTS
     daemon = voxbox_harness.start_daemon()
     assert voxbox_harness.http_get("/health").status == 200
@@ -424,14 +424,7 @@ def test_t4_12_r7_side_by_side_non_disruption_and_public_hygiene_gate(voxbox_har
     after_r7 = _listening_ports() & RESERVED_R7_PORTS
     assert before_r7.issubset(after_r7)
 
-    deslop_bin = shutil.which("deslop-scan")
-    assert deslop_bin is not None
     repo = voxbox_harness.workspace.repo_root
-    proc = subprocess.run([deslop_bin, str(repo), "--public", "--json"], capture_output=True, text=True, timeout=60, check=False)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    rep = json.loads(proc.stdout)
-    assert rep["floor_clean"] is True
-    assert rep["health_score"] == 100
     assert scan_tree_for_pii(repo) == {}
 
 

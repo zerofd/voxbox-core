@@ -237,7 +237,7 @@ def _cmd_bench(args: argparse.Namespace) -> int:
             print(f"bench: unknown engine(s): {', '.join(unknown)}", file=sys.stderr)
             return 2
     cmd = [sys.executable, "-m", "bench.run_bench"]
-    for attr, flag in (("quick", "--quick"), ("offline", "--offline"), ("include_ollama", "--include-ollama"), ("probe_openclaw", "--probe-openclaw")):
+    for attr, flag in (("quick", "--quick"), ("offline", "--offline"), ("include_ollama", "--include-ollama")):
         if getattr(args, attr):
             cmd.append(flag)
     for attr, flag in (("engine", "--only"), ("iters", "--iters"), ("fixtures_dir", "--fixtures-dir"), ("json_out", "--json-out"), ("md_out", "--md-out")):
@@ -322,7 +322,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("up", "Verify/download models and start daemon", _cmd_up, common + [("--host", {}), ("--port", {"type": int}), ("--no-download", {"action": "store_true"}), ("--download-only", {"action": "store_true"}), ("--strict-models", {"action": "store_true"})]),
         ("console", "Launch interactive console TUI", _cmd_console, common + [("--host", {}), ("--port", {"type": int}), ("--text-only", {"action": "store_true"}), ("--text", {}), ("--wav", {"type": Path}), ("--stt", {}), ("--tts", {})]),
         ("pair", "Print Android/Web TOFU pairing payload", _cmd_pair, common + [("--host", {}), ("--port", {"type": int}), ("--scheme", {"choices": ("wss", "ws"), "default": "wss"}), ("--token", {}), ("--cert", {"type": Path}), ("--json", {"action": "store_true"})]),
-        ("bench", "Run reproducible CPU speech & RSS benchmarks", _cmd_bench, [("--quick", {"action": "store_true"}), ("--offline", {"action": "store_true"}), ("--engine", {"default": ""}), ("--iters", {"type": int}), ("--fixtures-dir", {"type": Path}), ("--json-out", {"type": Path}), ("--md-out", {"type": Path}), ("--include-ollama", {"action": "store_true"}), ("--probe-openclaw", {"action": "store_true"})]),
+        ("bench", "Run reproducible CPU speech & RSS benchmarks", _cmd_bench, [("--quick", {"action": "store_true"}), ("--offline", {"action": "store_true"}), ("--engine", {"default": ""}), ("--iters", {"type": int}), ("--fixtures-dir", {"type": Path}), ("--json-out", {"type": Path}), ("--md-out", {"type": Path}), ("--include-ollama", {"action": "store_true"})]),
         ("doctor", "Check models, RAM, ports, overlay, and providers", _cmd_doctor, common + [("--json", {"action": "store_true"}), ("--strict-models", {"action": "store_true"})]),
     ]
     for name, help_text, handler, flags in specs:

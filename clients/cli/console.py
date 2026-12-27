@@ -93,7 +93,7 @@ async def _default_reply(text: str, _: AbortSignal) -> str:
 
 
 class ConsoleTUI:
-    """Interactive terminal client running the M1 voice loop and live latency HUD."""
+    """Interactive terminal client running the voice loop and live latency HUD."""
 
     def __init__(
         self,

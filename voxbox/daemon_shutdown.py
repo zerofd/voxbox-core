@@ -1,4 +1,4 @@
-"""Shutdown helpers for VoxboxDaemon (keeps daemon orchestration inside deslop limits)."""
+"""Shutdown helpers for VoxboxDaemon."""
 
 from __future__ import annotations
 

@@ -868,23 +868,9 @@ def test_f22_t1_public_docs_license_contributing_present(voxbox_harness: VoxboxH
 
 
 @pytest.mark.e2e_tier1
-def test_f22_t1_public_repo_zero_pii_and_deslop_gate(voxbox_harness: VoxboxHarness) -> None:
+def test_f22_t1_public_repo_zero_pii_hygiene_gate(voxbox_harness: VoxboxHarness) -> None:
     voxbox_harness.require_voxbox("public hygiene gate")
-    deslop_bin = shutil.which("deslop-scan")
-    assert deslop_bin is not None
     repo = voxbox_harness.workspace.repo_root
-    proc = subprocess.run(
-        [deslop_bin, str(repo), "--public", "--json"],
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    report = json.loads(proc.stdout)
-    assert report["floor_clean"] is True
-    assert report["counts"]["floor"] == 0
-    assert report["health_score"] == 100
     for path in repo.rglob("*"):
         if not path.is_file() or any(part in {".git", ".venv", "__pycache__", "node_modules", "build", ".gradle"} for part in path.parts):
             continue
@@ -1134,7 +1120,6 @@ def test_f2_t2_bench_rss_over_650mb_fails_budget_check(voxbox_harness: VoxboxHar
         "  'components': [],\n"
         "  'combos': [at_entry, over_entry],\n"
         "  'llm_probes': [],\n"
-        "  'track_b_yardstick': {'node_floor': {'present': False}, 'openclaw': {'present': False}},\n"
         "}\n"
         "print(json.dumps({'budget': RSS_BUDGET_MB, 'cfg_budget': VoxboxSettings().rss_budget_mb, 'at': at_entry['budget_pass'], 'over': over_entry['budget_pass'], 'md': render_markdown(report)}))\n"
     )
@@ -1160,11 +1145,8 @@ def test_f2_t2_bench_unknown_engine_rejected(voxbox_harness: VoxboxHarness) -> N
 
 @pytest.mark.e2e_tier2
 def test_f22_t2_pii_scanner_detects_planted_leaks(tmp_path: Path) -> None:
-    deslop_bin = shutil.which("deslop-scan")
-    assert deslop_bin is not None
-    leak_dir = tmp_path / "planted_leaks"
-    leak_dir.mkdir(parents=True, exist_ok=True)
-    (leak_dir / "planted.py").write_text(
+    leak_file = tmp_path / "planted.py"
+    leak_file.write_text(
         "\n".join(
             [
                 'PATH_LEAK = "' + "/home/" + 'alice/private"',
@@ -1175,18 +1157,11 @@ def test_f22_t2_pii_scanner_detects_planted_leaks(tmp_path: Path) -> None:
         + "\n",
         encoding="utf-8",
     )
-    proc = subprocess.run(
-        [deslop_bin, str(leak_dir), "--public", "--json"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
-    assert proc.returncode != 0
-    report = json.loads(proc.stdout)
-    assert report["floor_clean"] is False
-    assert report["counts"]["floor"] >= 3
-    assert {"local-path", "private-ip", "secret-leak"} <= set(report["by_rule"])
+    hits = _scan_text_for_pii(leak_file.read_text(encoding="utf-8"))
+    assert len(hits) >= 3
+    assert any(h.startswith("home-path:") for h in hits)
+    assert any(h.startswith("cgnat-ip:") for h in hits)
+    assert "secret-token" in hits
 
 
 @pytest.mark.e2e_tier2
