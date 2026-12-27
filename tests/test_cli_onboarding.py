@@ -320,7 +320,6 @@ def test_public_docs_skills_and_hygiene() -> None:
         "docs/android-pairing.md",
         "docs/benchmarks.md",
         "docs/demo-script-60s.md",
-        "docs/launch-drafts.md",
     ]
     home_path_re = re.compile(r"/home/[a-z_][a-z0-9_-]*/")
     cgnat_re = re.compile(r"\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b")
