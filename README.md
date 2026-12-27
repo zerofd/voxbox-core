@@ -7,7 +7,7 @@ CPU-only, full-duplex personal AI voice assistant written in Python 3.12–3.13.
 
 ![voxbox-core CPU-only ONNX full-duplex and barge-in demo](docs/media/voxbox-bargein-demo.gif)
 
-*Unedited CPU-only ONNX trace (`Silero v4` + `SmartTurn v3.2` + `Zipformer` + `Piper`, 0 CUDA GPU): `502.3 MB` peak warm RSS (`<= 650 MB` budget), `386.47 ms` STT + `77.07 ms` EOU (`p=0.982`), `220.21 ms` Piper TTFA, `InterruptionFrame` flushing 5 queued PCM frames on barge-in. See [DESIGN.md](DESIGN.md) for architecture notes and bug postmortems.*
+*CPU-only ONNX full-duplex and barge-in capture (`Silero v4` + `SmartTurn v3.2` + `Zipformer` + `Piper`, 0 CUDA GPU) showing `InterruptionFrame` flushing queued PCM frames mid-utterance. Committed benchmark stack figures ([bench/results.json](bench/results.json)): `377.28 MB` warm RSS (`<= 650 MB` budget), `319.59 ms` turn p50, `77.70 ms` SmartTurn EOU p50, `101.29 ms` Piper TTFA. See [DESIGN.md](DESIGN.md) for architecture notes and bug postmortems.*
 
 ![voxbox-core architecture](docs/media/architecture.png)
 

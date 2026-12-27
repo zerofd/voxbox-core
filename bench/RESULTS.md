@@ -10,7 +10,7 @@
 | Component | Status | Load (ms) | Cold (ms) | Warm p50 (ms) | RTF | Warm RSS (MB) | Peak HWM (MB) | Notes |
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | silero_vad | ok | 17.6 | 21.03 | 20.4 | 0.0037 | 77.74 | 77.74 |  |
-| alkove_focus_cue | ok | 48.04 | 1969.49 | 1416.35 | 0.2065 | 76.14 | 79.3 | voiced=47040 (40.08%), byst=-51.83 dB |
+| alkove_focus_cue | ok | 51.77 | 1436.6 | 1394.67 | 0.2001 | 76.2 | 79.86 | enrolled=True, voiced=512 |
 | smart_turn_v3_2 | ok | 50.61 | 93.01 | 77.7 | 0.0258 | 130.02 | 130.02 | comp=0.9768, inc=0.027 |
 | moonshine_tiny | ok | 281.07 | 182.24 | 166.69 | 0.0299 | 133.22 | 214.54 | streaming short=55.3ms |
 | moonshine_small | ok | 401.72 | 392.76 | 401.89 | 0.0733 | 160.67 | 461.25 |  |
@@ -18,7 +18,7 @@
 | parakeet_tdt_v2_int8 | ok | 3426.6 | 309.94 | 301.24 | 0.0538 | 1094.55 | 1094.55 |  |
 | piper_en_gb | ok | 416.59 | 151.64 | 101.35 | 0.026 | 250.35 | 250.35 | TTFA=101.29ms |
 | kokoro_onnx | ok | 959.97 | 1031.03 | 996.68 | 0.2451 | 622.14 | 622.14 | TTFA=996.68ms |
-| pocket_tts_english_18m_2026-10 | ok | 5260.86 | 944.84 | 578.89 | 0.1953 | 552.25 | 602.03 | TTFA=41.69ms, "got it" padded=36.11ms (0.88s) |
+| pocket_tts_english_18m_2026-10 | ok | 3111.4 | 568.02 | 534.6 | 0.1815 | 551.24 | 601.59 | TTFA=42.83ms |
 | pocket_tts_english_18m_2026-10_int8 | ok | 2887.36 | 632.88 | 546.32 | 0.1675 | 573.59 | 603.31 | TTFA=38.7ms |
 | pocket_tts_english | ok | 3471.16 | 942.95 | 950.46 | 0.278 | 861.41 | 1022.08 | TTFA=100.57ms |
 
