@@ -1,4 +1,4 @@
-"""Tier 4: 14 real-world IRL application scenarios exercising full cross-layer voxbox workflows."""
+"""End-to-end application scenarios exercising cross-layer voxbox workflows."""
 from __future__ import annotations
 
 import json

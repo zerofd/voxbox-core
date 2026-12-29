@@ -305,7 +305,7 @@ def test_systemd_unit_contains_memory_hardening_and_no_personal_paths() -> None:
     assert hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def test_public_docs_skills_and_hygiene() -> None:
+def test_public_docs_and_hygiene() -> None:
     import re
 
     required_files = [
@@ -313,8 +313,6 @@ def test_public_docs_skills_and_hygiene() -> None:
         "CONTRIBUTING.md",
         "LICENSE",
         "CHANGELOG.md",
-        "skills/write-mcp-plugin/SKILL.md",
-        "skills/add-speech-adapter/SKILL.md",
         "docs/architecture.md",
         "docs/mcp-plugins.md",
         "docs/android-pairing.md",

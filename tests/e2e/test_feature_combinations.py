@@ -1,4 +1,4 @@
-"""Tier 3: 24 cross-feature pairwise combination E2E tests covering all major voxbox feature interactions."""
+"""Cross-feature pairwise combination E2E tests covering voxbox feature interactions."""
 from __future__ import annotations
 
 import json
