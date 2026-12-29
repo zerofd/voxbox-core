@@ -289,6 +289,7 @@ def test_crc32c_model_registry(tmp_path: Path) -> None:
         verify_model(missing_settings, "missing", strict=True)
 
 
+@pytest.mark.models
 def test_audio_fixtures_integrity() -> None:
     fixtures_dir = REPO_ROOT / "bench" / "fixtures"
     manifest_path = fixtures_dir / "manifest.json"

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from bench.audio_replay_eval import evaluate_noisy_variants
 from bench.audio_replay_fixtures import evaluate_route_change, evaluate_two_speaker
 from voxbox.audio.frontend import AudioFrontend
@@ -90,6 +92,7 @@ def test_synthetic_route_change_fixture_passes_real_shadow_gate() -> None:
     ]
 
 
+@pytest.mark.models
 def test_synthetic_two_speaker_fixture_rejects_bystander() -> None:
     frontend = AudioFrontend(backend="alkove", stop_secs=0.32, download=False)
     try:

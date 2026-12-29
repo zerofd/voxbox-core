@@ -80,6 +80,7 @@ def test_hud_formatting_and_card_rendering() -> None:
     assert "14 min walk" in rendered
 
 
+@pytest.mark.models
 @pytest.mark.asyncio
 async def test_console_audio_turn_echo_gate_and_dashbus_cards() -> None:
     out = io.StringIO()

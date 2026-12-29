@@ -7,6 +7,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from voxbox.audio.echo import EchoDecision, EchoGate
 
@@ -19,6 +20,7 @@ def _read_wav_pcm(path: Path) -> np.ndarray:
     return np.frombuffer(raw, dtype=np.int16)
 
 
+@pytest.mark.models
 def test_echo_rejection_overlap_and_substring() -> None:
     """Feeds -6 dB speaker echo bleed & barge-in transcripts into EchoGate.
 

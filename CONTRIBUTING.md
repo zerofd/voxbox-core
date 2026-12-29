@@ -8,7 +8,7 @@ Python `3.12` or `3.13` with `uv` is required (`pyproject.toml` locks `>=3.12,<3
 
 ```bash
 uv sync --extra piper --extra dev
-uv run pytest -q
+uv run pytest -m "not models" -q
 uv run ruff check .
 ```
 
@@ -25,7 +25,7 @@ uv run ruff check .
 
 ## Pull Request Checklist
 
-- [ ] Tests added/updated and passing (`uv run pytest -q`).
+- [ ] Tests added/updated and passing (`uv run pytest -m "not models" -q`).
 - [ ] Linter clean (`uv run ruff check .`).
 - [ ] No hardcoded home paths, private IPs, tokens, or `TODO`/`FIXME`/`TBD` placeholders.
 - [ ] If speech models or audio paths changed, updated benchmark numbers in `docs/benchmarks.md` via `voxbox bench`.

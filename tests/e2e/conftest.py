@@ -35,6 +35,15 @@ def pytest_configure(config: pytest.Config) -> None:
         config.addinivalue_line("markers", line)
 
 
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Tag all tests under tests/e2e with the models marker."""
+    e2e_root = Path(__file__).resolve().parent
+    marker = pytest.mark.models
+    for item in items:
+        if e2e_root in item.path.resolve().parents:
+            item.add_marker(marker)
+
+
 @dataclass(frozen=True)
 class AudioFixtureSuite:
     """Convenience handle exposing deterministic WAV/PCM generators and temp directory."""

@@ -2,7 +2,7 @@
 
 - **Timestamp (UTC):** 2026-12-12T18:40:33.373353+00:00
 - **Mode:** full (online)
-- **System RAM Snapshot:** 2456.9 MiB available / 15903.8 MiB total (19066.8 MiB swap used)
+- **System RAM Snapshot:** 2456.9 MiB available / 15903.8 MiB total (19066.8 MiB unrelated host swap in use; 0.0 MB per-process VmSwap)
 - **Warm RSS Budget Target:** <= 650 MB
 
 ## Individual Speech Components

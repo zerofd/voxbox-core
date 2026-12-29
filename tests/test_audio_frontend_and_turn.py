@@ -13,6 +13,8 @@ import pytest
 from voxbox.audio.frontend import AudioFrontend, FrontendEvent
 from voxbox.audio.turn import TurnDecision, TurnDetector, whisper_mel_80x800
 
+pytestmark = pytest.mark.models
+
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "bench" / "fixtures"
 
 

@@ -29,6 +29,8 @@ from voxbox.audio.tts import (
 )
 from voxbox.protocol.bus import AbortSignal
 
+pytestmark = pytest.mark.models
+
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "bench" / "fixtures"
 
 

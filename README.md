@@ -61,12 +61,7 @@ uv run python -m voxbox.cli console
 uv run python -m voxbox.cli pair --host example.local --port 8798
 
 # Run the deterministic offline unit test suite (no downloaded ONNX models required)
-uv run pytest tests/ \
-  --ignore=tests/e2e \
-  --ignore=tests/test_audio_frontend_and_turn.py \
-  --ignore=tests/test_audio_stt_and_tts.py \
-  -k "not (test_echo_rejection_overlap_and_substring or test_synthetic_two_speaker_fixture_rejects_bystander or test_console_audio_turn_echo_gate_and_dashbus_cards or test_audio_fixtures_integrity)" \
-  -q
+uv run pytest -m "not models" -q
 ```
 
 Linux `systemd` user unit with swap-resistance (`MemoryLow=768M`, `OOMScoreAdjust=-200`): see [`systemd/voxbox.service`](systemd/voxbox.service).
@@ -82,7 +77,7 @@ Measured on an **AMD Ryzen 5 5600 (CPU-only, no CUDA GPU, 16 GiB RAM)** Linux ho
 | `Alkove Focus/Cue + SmartTurn v3.2 + Moonshine Small + Piper` | `636.18` | PASS | `778.45` |
 | `Silero v4 + SmartTurn v3.2 + Moonshine Small + Pocket-TTS 18M` | `1029.06` | FAIL (RAM) | `376.58` |
 
-**Measurement caveats:** Numbers reflect warm per-process `0.0 MB` swap inference after ONNX model weights are cached locally on disk (the capture host had `2,456.9 MiB` free RAM and `19,066.8 MiB` host swap in use during the run; see `bench/results.json`). Cold first-run latency includes model loading (`0.02–3.5 s` per engine, `0.75–4.4 s` combined), and paging model weights to swap severely degrades turn latency — use `MemoryLow=768M` on tight-RAM hosts. For STT quality, `Zipformer` (`377.28 MB`) is the ultra-low-RAM streaming option and can truncate trailing words on short clips (`bench/results.json`), while `Moonshine Small` (`594.86 MB`) transcribes full phrases cleanly within the `<= 650 MB` budget.
+**Measurement caveats:** Every benchmark worker ran with `0.0 MB` per-process `VmSwap` (`swap_mb: 0.0` in `bench/results.json`), warm after ONNX weights were cached on disk. The `19,066.8 MiB` swap figure in `bench/RESULTS.md` is unrelated host background swap from other desktop processes (`2,456.9 MiB` RAM remained available). Cold first-run startup adds model load time (`0.02–3.5 s` per engine, `0.75–4.4 s` combined), and letting the kernel page ONNX weights out to swap degrades turn latency, so keep `MemoryLow=768M` enabled on tight-RAM hosts. On STT quality, `Zipformer` (`377.28 MB`) is the leanest streaming option but can truncate trailing words on short utterances (`bench/results.json`), whereas `Moonshine Small` (`594.86 MB`) transcribes full phrases cleanly inside the `<= 650 MB` cap.
 
 ## Known Limitations
 

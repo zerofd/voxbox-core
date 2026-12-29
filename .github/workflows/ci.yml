@@ -36,11 +36,4 @@ jobs:
         run: uv run python -m voxbox.cli --help
 
       - name: Run deterministic unit tests
-        run: >-
-          uv run pytest tests/
-          -o faulthandler_timeout=45
-          --ignore=tests/e2e
-          --ignore=tests/test_audio_frontend_and_turn.py
-          --ignore=tests/test_audio_stt_and_tts.py
-          -k "not (test_echo_rejection_overlap_and_substring or test_synthetic_two_speaker_fixture_rejects_bystander or test_console_audio_turn_echo_gate_and_dashbus_cards or test_audio_fixtures_integrity)"
-          -q
+        run: uv run pytest -m "not models" -o faulthandler_timeout=45 -q

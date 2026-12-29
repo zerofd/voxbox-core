@@ -71,7 +71,11 @@ torchvision = [{ index = "pytorch-cpu" }]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "models: tests requiring downloaded ONNX speech models, local audio fixtures, or live e2e runtime",
+]
 
 [tool.ruff]
 line-length = 100
