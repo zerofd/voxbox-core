@@ -195,7 +195,7 @@ async def start_text_turn(
     ):
         await trigger_barge_in(daemon, session_id, reason="new_turn")
     daemon._abort_signal = daemon.frame_bus.reset_turn()
-    local = prepared[0] if prepared else (daemon.desk.local(transcript) if daemon.desk else None)
+    local = prepared[0] if prepared else None
     daemon._active_turn_session_id = session_id
     task = asyncio.create_task(
         _run_turn(daemon, session_id, transcript, vad_ms=vad_ms, stt_ms=stt_ms, local=local)
@@ -302,8 +302,6 @@ async def _run_turn(
             raw_reply = BrainReply(text="I couldn't reach the assistant. Local commands still work.")
     if stream_tasks:
         await asyncio.gather(*stream_tasks, return_exceptions=True)
-    if daemon.desk:
-        daemon.desk.start_watch(daemon.components.mcp_host)
     llm_ttft_ms = (time.perf_counter() - t_llm) * 1000.0
     _record_trace_brain(trace, local, daemon, raw_reply, llm_ttft_ms)
     if abort_sig.aborted:

@@ -19,11 +19,11 @@ async def _cancel_outbox(daemon: VoxboxDaemon) -> None:
         await asyncio.gather(task, return_exceptions=True)
 
 
-async def _close_desk(daemon: VoxboxDaemon) -> None:
+async def _close_runtime(daemon: VoxboxDaemon) -> None:
     await daemon.trigger_barge_in("daemon", reason="shutdown")
-    if daemon.desk:
-        await daemon.desk.close()
-        daemon.desk = None
+    if daemon.diagnostics is not None:
+        daemon.diagnostics.close()
+        daemon.diagnostics = None
     daemon.vocabulary = close_vocabulary(daemon.vocabulary)
     livekit = daemon.components.livekit
     if livekit is not None and livekit.running:
@@ -54,6 +54,6 @@ async def _close_components(daemon: VoxboxDaemon) -> None:
 
 async def shutdown_daemon(daemon: VoxboxDaemon) -> None:
     await _cancel_outbox(daemon)
-    await _close_desk(daemon)
+    await _close_runtime(daemon)
     _resolve_approvals(daemon)
     await _close_components(daemon)

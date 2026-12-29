@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +15,7 @@ from httpx import HTTPError
 from voxbox import daemon_turn
 from voxbox.brain.vocabulary_live import open_vocabulary
 from voxbox.daemon_shutdown import shutdown_daemon
-from voxbox.desk import VoiceDesk
+from voxbox.diagnostics import DiagnosticsStore
 from voxbox.config import VoxboxSettings, load_settings
 from voxbox.daemon_factory import (
     DaemonComponents,
@@ -68,20 +68,10 @@ def _create_gateway(self: VoxboxDaemon, cert_path: Path | None, key_path: Path |
             await asyncio.gather(self._outbox_task, return_exceptions=True)
             self._outbox_task = None
         self._outbox = asyncio.Queue(maxsize=256)
-        if self.desk:
-            self.desk.disconnect()
         await daemon_turn.cleanup_session(self, session_id)
 
-    async def _on_ws_text(session_id: str, text: str, meta: dict[str, Any]) -> None:
-        request = meta.get("client_msg_id")
-        if self.desk and isinstance(request, str) and request:
-            # Commit offline commands before acknowledging receipt. Playback is sequential.
-            reply = self.desk.local(text, request)
-            await self._outbox.put((session_id, text, reply))
-            if not self._outbox_task or self._outbox_task.done():
-                self._outbox_task = asyncio.create_task(_play_outbox(self))
-        else:
-            await daemon_turn.start_text_turn(self, session_id, text)
+    async def _on_ws_text(session_id: str, text: str, _meta: dict[str, Any]) -> None:
+        await daemon_turn.start_text_turn(self, session_id, text)
 
     async def _on_playback_done(session_id: str, turn_id: str) -> None:
         await daemon_turn.finish_playback(self, session_id, turn_id)
@@ -147,7 +137,7 @@ class VoxboxDaemon:
         self._turn_count = 0
         self._outbox = asyncio.Queue(maxsize=256)
         self._outbox_task = None
-        self.desk = None
+        self.diagnostics: DiagnosticsStore | None = None
         self.data_dir = None
         self.vocabulary = self._vocabulary_settings = None
         self._audio_buffers: dict[str, bytearray] = {}
@@ -224,16 +214,9 @@ class VoxboxDaemon:
     async def start(self) -> None:
         if self.data_dir and isinstance(self.components.brain, RealBrainRouterAdapter):
             self.vocabulary = open_vocabulary(self._vocabulary_settings)
-            self.desk = VoiceDesk(
-                self.data_dir,
-                self.gateway,
-                self.components.brain.router,
-                self.vocabulary,
-                memory=self.components.memory,
-            )
-            self.desk.start_watch(self.components.mcp_host)
-            self.gateway.handlers.on_session_open = self.desk.opened
-            self.gateway.handlers.on_control = self.desk.control
+            self.diagnostics = DiagnosticsStore(self.data_dir / "diagnostics.db")
+            with suppress(OSError):
+                (self.data_dir / "diagnostics.db").chmod(0o600)
         if self.components.mcp_host is not None:
             self.components.mcp_host.request_approval = self.request_approval
             from voxbox.mcp.builtin import ensure_builtin_web_search

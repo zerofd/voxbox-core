@@ -37,9 +37,7 @@ async def deliver_reply(
         daemon._history.append({"role": "user", "content": transcript})
         daemon._history.append({"role": "assistant", "content": context_text})
         del daemon._history[:-10]
-    if daemon.desk and spoken_text:
+    if spoken_text and hasattr(daemon.components.brain, "router"):
         daemon.components.brain.router.tier0.remember_reply(spoken=spoken_text, full_text=context_text)
-    if daemon.desk:
-        daemon.desk.persist_state()
     daemon._last_spoken = spoken_text
     return spoken_text

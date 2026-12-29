@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import sqlite3
+import json
 from types import SimpleNamespace
 
 import pytest
 
 from voxbox.brain import language
-from voxbox.brain.organizer import Organizer
 from voxbox.brain.router import BrainRouter
 from voxbox.brain.tier0 import Tier0Router
 from voxbox.brain.types import BrainContext
@@ -151,27 +150,6 @@ def test_corrections_rewrite_to_canonical(utterance: str, expected_canonical: st
     assert corr.kind == expected_kind
     assert language.rewrite_correction(utterance) == expected_canonical
     assert corr.repair()["kind"] == expected_kind
-
-
-def test_correction_no_duplicate_slot(tmp_path) -> None:
-    org = Organizer(tmp_path / "org.db")
-    try:
-        org.handle("remind me to call mom at 5 pm")
-        canonical = language.rewrite_correction("actually six pm")
-        assert canonical is not None
-        reply = org.handle(canonical)
-        assert reply is not None  # Organizer handled the correction (matched _CORRECT_RE)
-
-        conn = sqlite3.connect(str(tmp_path / "org.db"))
-        try:
-            n = conn.execute(
-                "SELECT COUNT(*) FROM schedules WHERE kind = 'reminder' AND status = 'active'"
-            ).fetchone()[0]
-        finally:
-            conn.close()
-        assert n == 1, "correction must update the last reminder, not create a duplicate"
-    finally:
-        org.close()
 
 
 # --- Follow-ups ------------------------------------------------------------
@@ -406,7 +384,7 @@ async def test_map_plan_clarifies_missing_context_and_missing_data() -> None:
 
 
 @pytest.mark.asyncio
-async def test_map_plan_snapshot_restores_after_restart(tmp_path) -> None:
+async def test_map_plan_snapshot_restores_after_restart() -> None:
     meetup = _meetup()
     first_host = MapGeoHost()
     router = Tier0Router(mcp_host=first_host, meetup_provider=lambda: meetup)
@@ -416,13 +394,8 @@ async def test_map_plan_snapshot_restores_after_restart(tmp_path) -> None:
     assert saved["map_plan"] is not None
     assert saved["map_plan"]["meetup"]["destination"] == "Station Square"
 
-    from voxbox.brain.organizer import Organizer
-
-    organizer = Organizer(tmp_path / "organizer.db")
-    organizer.state_set("last_reply", {"saved_at": 1000.0, **saved})
-    persisted = organizer.state_get("last_reply")
-    organizer.close()
-    assert persisted is not None and persisted["map_plan"]["spot"] == "Pinned Cafe"
+    persisted = json.loads(json.dumps(saved))
+    assert persisted["map_plan"]["spot"] == "Pinned Cafe"
 
     restored_host = MapGeoHost()
     restored = Tier0Router(mcp_host=restored_host, meetup_provider=lambda: meetup)

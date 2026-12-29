@@ -20,7 +20,7 @@ def _start_trace(
     vad_ms: float,
     stt_ms: float,
 ) -> Any:
-    store = getattr(getattr(daemon, "desk", None), "diagnostics", None)
+    store = getattr(daemon, "diagnostics", None)
     if store is None:
         return None
     try:

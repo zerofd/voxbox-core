@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextlib
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -26,21 +25,11 @@ def forget_if_asked(daemon: VoxboxDaemon, transcript: str) -> None:
 
 
 def restore_history(daemon: VoxboxDaemon) -> None:
-    desk = getattr(daemon, "desk", None)
-    if desk is None or daemon._history:
-        return
-    with contextlib.suppress(RuntimeError, OSError):
-        daemon._history.extend(desk.history_snapshot())
+    _ = daemon
 
 
 def persist_exchange(daemon: VoxboxDaemon, transcript: str, reply: str, is_local: bool) -> None:
-    desk = getattr(daemon, "desk", None)
-    if desk is None:
-        return
-    if is_forget_command(transcript):
-        return
-    with contextlib.suppress(KeyError, ValueError, RuntimeError, OSError):
-        desk.remember_context(transcript, reply, local=is_local)
+    _ = (daemon, transcript, reply, is_local)
 
 
 def gate_reply(
