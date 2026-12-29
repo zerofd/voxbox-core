@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from voxbox import __version__
 from voxbox.protocol.idempotency import PersistentIdempotencyLedger
 from voxbox.protocol.ws_session import (
     ClientSession,
@@ -158,7 +159,7 @@ class WSGateway:
         return sent
 
     def create_app(self, lifespan: Any = None) -> FastAPI:
-        app = FastAPI(title="voxbox", version="0.1.0", lifespan=lifespan)
+        app = FastAPI(title="voxbox", version=__version__, lifespan=lifespan)
         web_dir = self.config.web_dir if self.config.web_dir is not None else _default_web_dir()
 
         @app.get("/health")
@@ -166,7 +167,7 @@ class WSGateway:
             return JSONResponse(
                 {
                     "status": "ok",
-                    "version": "0.1.0",
+                    "version": __version__,
                     "port": self.config.port,
                     "tls": bool(self.config.tls_cert_path),
                     "fingerprint_sha256": self._fingerprint_sha256,

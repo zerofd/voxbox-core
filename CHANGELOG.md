@@ -2,6 +2,14 @@
 
 All notable changes to `voxbox-core` are documented in this file.
 
+## [0.1.1] - 2026-12-29
+
+### Added
+- Full-duplex CPU-only ONNX barge-in demo with real Piper speech audio (`voxbox-bargein-demo.mp4` attached to GitHub Release `v0.1.1` and linked from `README.md`).
+
+### Changed
+- Single-sourced the FastAPI app and `/health` endpoint version string from `voxbox.__version__` in `voxbox/protocol/transport_ws.py`.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added
